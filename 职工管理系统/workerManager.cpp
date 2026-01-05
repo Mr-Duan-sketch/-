@@ -2,13 +2,18 @@
 
 WorkerManager::WorkerManager()
 {
-
+	this->m_EmpNum = 0;
+	this->m_EmpArray = NULL;
 
 }
 
 WorkerManager::~WorkerManager()
 {
-
+	if (this->m_EmpArray != NULL)
+	{
+		delete[] this->m_EmpArray;
+		this->m_EmpArray = NULL;
+	}
 
 }
 //展示菜单
@@ -41,3 +46,77 @@ void WorkerManager::exitSystem()
 	exit(0);  //退出程序
 }
 
+void WorkerManager::Add_Emp()
+{
+	cout << "请输入添加职工的数量：" << endl;
+	int addNum = 0;
+	cin >> addNum;
+	if (addNum > 0)
+	{
+		int newsize = this->m_EmpNum + addNum;
+
+		Worker** newSpace = new Worker* [newsize];
+
+		if (this->m_EmpArray != NULL)
+		{
+			for(int i = 0; i < this->m_EmpNum; i++)
+			{
+				newSpace[i] = this->m_EmpArray[i];
+			}
+		}
+		for (int i = 0; i < addNum; i++)
+		{
+			int id;
+			string name;
+			int dSelect;
+			cout << "请输入第" << i + 1 << "个新职工的编号" << endl;
+			cin >> id;
+			cout << "请输入第" << i + 1 << "个新职工的姓名" << endl;
+			cin >> name;
+			cout << "请选择该职工的岗位" << endl;
+			cout << "1.普通职工" << endl;
+			cout << "2.经理" << endl;
+			cout << "3.老板" << endl;
+			cin >> dSelect;
+			Worker* worker = NULL;
+			switch (dSelect)
+			{
+			case 1:
+				worker = new Employee(id, name, dSelect);
+				break;
+			case 2:
+				worker = new Manager(id, name, dSelect);
+				break;
+			case 3:
+				worker = new Boss(id, name, dSelect);
+				break;
+			}
+			newSpace[this->m_EmpNum + i] = worker;
+		}
+		delete[] this->m_EmpArray;
+		this->m_EmpArray = newSpace;
+		this->m_EmpNum = newsize;
+		cout << "添加成功" << endl;
+		this->save();
+
+	}
+
+	else
+	{
+		cout << "输入错误" << endl;
+	}
+}
+
+void WorkerManager::save()
+{
+	ofstream ofs;
+	ofs.open(FILENAME,ios::out);
+	for (int i = 0; i < this->m_EmpNum; i++)
+	{
+		ofs << this->m_EmpArray[i]->m_id << " "
+			<< this->m_EmpArray[i]->m_Name << " "
+			<< this->m_EmpArray[i]->m_Deptid << endl;
+	}
+	ofs.close();
+
+}
