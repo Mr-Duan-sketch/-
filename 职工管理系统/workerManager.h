@@ -20,8 +20,24 @@ public:
 
 	void save();//保存文件
 
+	bool m_FileIsEmpty; //文件是否为空
+
+	int get_EmpNum();
+
+	void init_Emp();
+
+	void show_Emp();
+
+	void Del_Emp();
+
+	int IsExist(int id);
+
+	void Mod_Emp();
+
+	void Find_Emp();
+
 	~WorkerManager();
-	//职工数量
-	int m_EmpNum;
+	
+	int m_EmpNum;  //职工数量
 	Worker** m_EmpArray;
 };

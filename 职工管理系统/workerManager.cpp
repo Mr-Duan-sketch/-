@@ -2,9 +2,46 @@
 
 WorkerManager::WorkerManager()
 {
-	this->m_EmpNum = 0;
-	this->m_EmpArray = NULL;
+	//文件不存在
+	ifstream ifs;
+	ifs.open(FILENAME, ios::in);
+	if (!ifs.is_open())
+	{
+		cout << "文件不存在" << endl;
+		this->m_EmpNum = 0;
+		this->m_EmpArray = NULL;
+		this->m_FileIsEmpty = true;
+		ifs.close();
+		return;
+	}
+	//文件存在但为空
+	char ch;
+	ifs >> ch;
+	if (ifs.eof())
+	{
+		//文件为空
+		cout << "文件为空" << endl;
+		this->m_EmpNum = 0;
+		this->m_EmpArray = NULL;
+		this->m_FileIsEmpty = true;
+		ifs.close();
+		return;
+	}
 
+	int num = this->get_EmpNum();
+	cout << "职工人数为：" << num << endl;
+	this->m_EmpNum = num;
+	this->m_EmpArray = new  Worker*[this->m_EmpNum];
+	this->init_Emp();
+	this->m_FileIsEmpty = false;
+	
+	//测试代码；
+	/*for (int i = 0; i < this->m_EmpNum; i++)
+	{
+		cout << "职工编号：" << this->m_EmpArray[i]->m_id
+			<< "\t姓名：" << this->m_EmpArray[i]->m_Name
+			<< "\t部门编号：" << this->m_EmpArray[i]->m_Deptid << endl;
+	}*/
 }
 
 WorkerManager::~WorkerManager()
@@ -97,6 +134,7 @@ void WorkerManager::Add_Emp()
 		this->m_EmpArray = newSpace;
 		this->m_EmpNum = newsize;
 		cout << "添加成功" << endl;
+		if (this->m_EmpNum == 1) this->m_FileIsEmpty = false;
 		this->save();
 
 	}
@@ -119,4 +157,228 @@ void WorkerManager::save()
 	}
 	ofs.close();
 
+}
+
+int WorkerManager::get_EmpNum()
+{
+	ifstream ifs;
+	ifs.open(FILENAME, ios::in);
+	int id;
+	string name;
+	int did;
+	int num = 0;
+	while (ifs >> id && ifs >> name && ifs >> did)
+	{
+		num++;
+	}
+	return num;
+}
+
+void WorkerManager::init_Emp()
+{
+	ifstream ifs;
+	ifs.open(FILENAME, ios::in);
+	int id;
+	string name;
+	int did;
+	int index = 0;
+	while (ifs >> id && ifs >> name && ifs >> did)
+	{
+		Worker* worker = NULL;
+		switch (did)
+		{
+		case 1:
+			worker = new Employee(id, name, did);
+			break;
+		case 2:
+			worker = new Manager(id, name, did);
+			break;
+		case 3:
+			worker = new Boss(id, name, did);
+			break;
+		default:
+			break;
+		}
+		this->m_EmpArray[index] = worker;
+		index++;
+	}
+}
+
+void WorkerManager::show_Emp()
+{
+	if (this->m_FileIsEmpty)
+	{
+		cout << "记录为空" << endl;
+	}
+	else
+	{
+		for(int i = 0; i < this->m_EmpNum; i++)
+		{
+			this->m_EmpArray[i]->showInfo();
+		}
+	}
+}
+
+int WorkerManager::IsExist(int id)
+{
+	int index = -1;
+	for (int i = 0; i < this->m_EmpNum; i++)
+	{
+		if (this->m_EmpArray[i]->m_id == id)
+		{
+			index = i;
+			break;
+		}
+
+	}
+	return index;
+}
+
+void WorkerManager::Del_Emp()
+{
+	if (this->m_FileIsEmpty)
+	{
+		cout << "记录为空" << endl;
+		
+	}
+	else
+	{
+		int id = 0;
+		cout << "请输入要删除的员工编号：" << endl;
+		cin >> id;
+		int index;
+		index = this->IsExist(id);
+		if (index != -1)
+		{
+			for (int i = index; i < this->m_EmpNum; i++)
+			{
+				this->m_EmpArray[i] = this->m_EmpArray[i + 1];
+			}
+			this->m_EmpNum--;
+			if (this->m_EmpNum == 0)
+			{
+				this->m_FileIsEmpty = true;
+			}
+			this, save();
+			cout << "删除成功" << endl;
+		}
+		else
+		{
+			cout << "用户不存在" << endl;
+		}
+	}
+}
+
+void WorkerManager::Mod_Emp()
+{
+	if (this->m_FileIsEmpty)
+	{
+		cout << "文件不存在" << endl;
+	}
+	else
+	{
+		cout << "请输入职工编号：" << endl;
+		int id;
+		cin >> id;
+		int ret = this->IsExist(id);
+		if (ret != -1)
+		{
+			delete this->m_EmpArray[ret];
+			int newid;
+			string name;
+			int dSelect;
+			cout << "查到：" << id << "号职工，请输入新的职工号：" << endl;
+			cin >> newid;
+			cout << "请输入新的姓名：" << endl;
+			cin >> name;
+			cout << "请输入新的岗位：" << endl;
+			cout << "1.普通职工" << endl;
+			cout << "2.经理" << endl;
+			cout << "3.老板" << endl;
+			cin >> dSelect;
+			Worker* worker = NULL;
+			switch (dSelect)
+			{
+			case 1:
+				worker = new Employee(newid, name, dSelect);
+				break;
+			case 2:
+				worker = new Manager(newid, name, dSelect);
+				break;
+			case 3:
+				worker = new Boss(newid, name, dSelect);
+				break;
+			default:
+				break;
+			}
+			this->m_EmpArray[ret] = worker;
+			cout << "修改成功" << endl;
+
+
+		}
+		else
+		{
+			cout << "修改失败，查无此人" << endl;
+		}
+	}
+}
+
+void WorkerManager::Find_Emp()
+{
+	if (this->m_FileIsEmpty)
+	{
+		cout << "记录为空" << endl;
+
+	}
+	else
+	{
+		cout << "请输入查找方式" << endl;
+		cout << "1.按职工编号查找" << endl;
+		cout << "2.按职工姓名查找" << endl;
+		int select = 0;
+		cin >> select;
+		if (select == 1)
+		{
+			int id;
+			cout << "请输入查找职工编号：" << endl;
+			cin >> id;
+			int ret = this->IsExist(id);
+			if (ret != -1)
+			{
+				cout << "查找成功，信息如下："<<endl;
+				this->m_EmpArray[ret]->showInfo();
+			}
+			else
+			{
+				cout << "查找失败，查无此人" << endl;
+			}
+		}
+		else if (select == 2)
+		{
+			string name;
+			cout << "请输入查找的姓名：" << endl;
+			cin >> name;
+			bool flag = false;
+			for (int i = 0; i < this->m_EmpNum; i++)
+			{
+				if (this->m_EmpArray[i]->m_Name == name)
+				{
+					cout << "查找成功，编号为："
+						<< this->m_EmpArray[i]->m_id
+						<< "信息如下：" << endl;
+					this->m_EmpArray[i]->showInfo();
+					flag = true;
+				}
+			}
+			if (flag == false)
+			{
+				cout << "查找失败，查无此人" << endl;
+			}
+		}
+		else
+		{
+			cout << "输入选项有误！" << endl;
+		}
+
+	}
 }
