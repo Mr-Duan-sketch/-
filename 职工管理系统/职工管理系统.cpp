@@ -59,8 +59,14 @@ int main()
 			system("cls");
 			break;
 		case 6:  //排序职工
+			wm.Sort_Emp();
+			system("pause");
+			system("cls");
 			break;
 		case 7:  //清空职工
+			wm.Clean_File();
+			system("pause");
+			system("cls");
 			break;
 		default:
 			system("cls");

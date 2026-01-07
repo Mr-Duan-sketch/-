@@ -134,7 +134,7 @@ void WorkerManager::Add_Emp()
 		this->m_EmpArray = newSpace;
 		this->m_EmpNum = newsize;
 		cout << "添加成功" << endl;
-		if (this->m_EmpNum == 1) this->m_FileIsEmpty = false;
+		if (this->m_FileIsEmpty==true) this->m_FileIsEmpty = false;
 		this->save();
 
 	}
@@ -380,5 +380,80 @@ void WorkerManager::Find_Emp()
 			cout << "输入选项有误！" << endl;
 		}
 
+	}
+}
+
+void WorkerManager::Sort_Emp()
+{
+	if (this->m_FileIsEmpty)
+	{
+		cout << "记录为空" << endl;
+
+	}
+	else
+	{
+		cout << "请选择排序方式：" << endl;
+		cout << "1.按职工号进行升序" << endl;
+		cout << "2.按职工号进行降序" << endl;
+		int select = 0;
+		cin >> select;
+
+		for (int i = 0 ;i < this->m_EmpNum; i++)
+		{
+			int minOrMax = i;
+			for (int j = i + 1; j < this->m_EmpNum; j++)
+			{
+				if (select == 1)
+				{
+					if (this->m_EmpArray[minOrMax]->m_id > this->m_EmpArray[j]->m_id)
+					{
+						minOrMax = j;
+					}
+				}
+				else
+				{
+					if (this->m_EmpArray[minOrMax]->m_id  < this->m_EmpArray[j]->m_id)
+					{
+						minOrMax = j;
+					}
+				}
+			}
+			if (i != minOrMax)
+			{
+				Worker* temp = this->m_EmpArray[i];
+				this->m_EmpArray[i] = this->m_EmpArray[minOrMax];
+				this->m_EmpArray[minOrMax] = temp;
+			}
+			
+		}
+		cout << "排序成功" << endl;
+		this->save();
+	}
+}
+
+void WorkerManager::Clean_File()
+{
+	cout << "确定清空吗？" << endl;
+	cout << "1.确定" << endl;
+	cout << "2.返回" << endl;
+	int select = 0;
+	cin >> select;
+	if (select==1)
+	{
+		ofstream ofs;
+		ofs.open(FILENAME, ios::trunc);
+		ofs.close();
+		if (this->m_EmpArray != NULL)
+		{
+			for (int i=0; i < this->m_EmpNum; i++)
+			{
+				delete this->m_EmpArray[i];
+			}
+		}
+		delete[] this->m_EmpArray;
+		this->m_EmpArray = NULL;
+		this->m_EmpNum = 0;
+		this->m_FileIsEmpty = true;
+		cout << "清空成功" << endl;
 	}
 }
